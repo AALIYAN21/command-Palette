@@ -1,19 +1,19 @@
 {
-  "name": "command-palette",
+  "name": "halcyon",
   "version": "1.0.0",
-  "description": "Raycast-like command palette launcher",
+  "description": "Halcyon - Windows Action Center",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
     "build:win": "electron-builder --win --config.compression=store",
     "build:mac": "electron-builder --mac",
-    "build:linux": "electron-builder --linux",
-    "build": "electron-builder --win"
+    "build:linux": "electron-builder --linux"
   },
   "build": {
-    "appId": "com.commandpalette.app",
-    "productName": "Command Palette",
+    "appId": "com.halcyon.actioncenter",
+    "productName": "Halcyon",
+    "copyright": "Copyright © 2026 Halcyon",
     "asar": true,
     "directories": {
       "output": "dist",
@@ -35,17 +35,18 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "include": "installer.nsh",
-      "shortcutName": "Command Palette",
+      "shortcutName": "Halcyon",
       "installerIcon": "assets/icon.ico",
-      "uninstallerIcon": "assets/icon.ico"
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "include": "installer.nsh"
     },
     "portable": {
-      "artifactName": "CommandPalette-Portable.exe"
+      "artifactName": "Halcyon-Portable.exe"
     }
   },
-  "keywords": ["launcher", "productivity"],
-  "author": "You",
+  "keywords": ["halcyon", "launcher", "action-center", "productivity"],
+  "author": "Halcyon",
   "license": "MIT",
   "devDependencies": {
     "electron": "^28.0.0",
