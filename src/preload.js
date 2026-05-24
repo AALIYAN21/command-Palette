@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('api', {
   getClipboard:     ()    => ipcRenderer.invoke('get-clipboard'),
   searchFiles:      (q)   => ipcRenderer.invoke('search-files', q),
   calcExpression:   (e)   => ipcRenderer.invoke('calc-expression', e),
+  getAutostartLog:  ()    => ipcRenderer.invoke('get-autostart-log'),
   onWindowShown:    (cb)  => ipcRenderer.on('window-shown', cb),
   onWindowHidden:   (cb)  => ipcRenderer.on('window-hidden', cb),
 });

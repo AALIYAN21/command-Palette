@@ -272,6 +272,12 @@ const COMMANDS = [
   {id:'snip',    title:'Snipping Tool',    subtitle:'Take a screenshot',               icon:'✂️',badge:'command',cat:'Apps',   ic:'',        action:()=>run('snippingtool')},
 
   // Clipboard
+  {id:'autolog',  title:'Autostart Debug Log',   subtitle:'See why autostart may be failing',    icon:'🔍',badge:'system',cat:'System',  ic:'', action:async()=>{
+    const log = await window.api?.getAutostartLog();
+    // Show in a big toast + copy to clipboard
+    window.api?.copyToClipboard(log||'empty');
+    toast('📋 Log copied to clipboard! Paste in Notepad to read.');
+  }},
   {id:'paste',   title:'Paste Clipboard',  subtitle:'Show & copy clipboard contents',  icon:'📋',badge:'command',cat:'Clipboard',ic:'',      action:pasteClipboard},
 
   // Web
@@ -409,10 +415,12 @@ function updateSel() {
   });
 }
 
-function activate(item) {
-  item.action();
+async function activate(item) {
+  // MUST await — openUrl is async. Without await, hide() fires before
+  // the IPC call completes and the browser never opens.
+  await item.action();
   const skip = ['sysinfo', 'paste', '__run__'];
-  if (!skip.includes(item.id)) setTimeout(() => window.api?.hide(), 100);
+  if (!skip.includes(item.id)) window.api?.hide();
 }
 
 // ── Keyboard ──────────────────────────────────────────────────────────────────
@@ -445,7 +453,21 @@ document.getElementById('calc-copy').addEventListener('click', () => {
 });
 
 // ── Actions ───────────────────────────────────────────────────────────────────
-function openUrl(url) { window.api?.openUrl(url); window.api?.hide(); }
+
+// Bug fix: openUrl must await the IPC call so the URL actually fires
+// before the window hides. window.api can be undefined if preload hasn't
+// initialised — guard against that explicitly.
+async function openUrl(url) {
+  if (!window.api) { console.error('api bridge not ready'); return; }
+  // Do NOT call hide() here — activate() handles hiding after await
+  try {
+    await window.api.openUrl(url);
+  } catch(e) {
+    console.error('openUrl failed:', e);
+  }
+}
+
+// run() is for local app executables only — NOT for URLs
 function run(cmd) { window.api?.runCommand(cmd); }
 
 async function sysCmd(a) {
